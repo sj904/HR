@@ -156,7 +156,7 @@ class HiringApprovalAdmin(admin.ModelAdmin):
 class OfferLetterAdmin(admin.ModelAdmin):
     list_display = (
         'offer_no', 'hiring_application', 'resume_name',
-        'status_display', 'sent_date', 'offer_valid_until',
+        'status_display', 'sent_date',
         'response_date', 'created_at'
     )
     list_filter = ('status', 'sent_date')

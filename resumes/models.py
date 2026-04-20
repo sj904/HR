@@ -99,7 +99,7 @@ class Resume(models.Model):
 
     # 附件
     resume_file = models.FileField('简历附件', upload_to='resumes/', blank=True, null=True)
-    photo = models.ImageField('照片', upload_to='photos/', blank=True, null=True)
+    photo = models.FileField('照片', upload_to='photos/', blank=True, null=True)
 
     # 时间信息
     received_date = models.DateField('收到日期', default=timezone.now)

@@ -50,7 +50,6 @@ class ResumeAdmin(admin.ModelAdmin):
     inlines = [WorkExperienceInline, EducationExperienceInline, ProjectExperienceInline, ResumeTagRelationInline]
     ordering = ['-created_at']
     date_hierarchy = 'received_date'
-    filter_horizontal = ('applied_position',)
 
     fieldsets = (
         ('基本信息', {
