@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}编辑简历{% else %}新增简历{% endif %} - 招聘管理系统{% endblock %}
+
+{% block page_title %}{% if object %}编辑简历{% else %}新增简历{% endif %}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            
+            <h6 class="border-bottom pb-2 mb-3">基本信息</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.name|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.gender|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.birth_date|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.phone|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.email|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.id_card|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.marital_status|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.current_location|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.hukou_location|as_crispy_field }}
+                </div>
+            </div>
+            
+            <h6 class="border-bottom pb-2 mb-3 mt-4">教育信息</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.highest_education|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.major|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.graduation_year|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form.school_name|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.work_years|as_crispy_field }}
+                </div>
+            </div>
+            
+            <h6 class="border-bottom pb-2 mb-3 mt-4">求职意向</h6>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.applied_position|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.source|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.expected_salary|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form.entry_time|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.status|as_crispy_field }}
+                </div>
+            </div>
+            
+            {{ form.remark|as_crispy_field }}
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

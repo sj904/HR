@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}简历列表 - 招聘管理系统{% endblock %}
+
+{% block page_title %}简历列表{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'resumes:resume_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> 新增简历
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">状态</label>
+                <select name="status" class="form-select">
+                    <option value="">全部</option>
+                    <option value="new" {% if current_status == 'new' %}selected{% endif %}>新简历</option>
+                    <option value="screening" {% if current_status == 'screening' %}selected{% endif %}>筛选中</option>
+                    <option value="on_hold" {% if current_status == 'on_hold' %}selected{% endif %}>待定</option>
+                    <option value="interview" {% if current_status == 'interview' %}selected{% endif %}>面试中</option>
+                    <option value="offer" {% if current_status == 'offer' %}selected{% endif %}>Offer阶段</option>
+                    <option value="hired" {% if current_status == 'hired' %}selected{% endif %}>已录用</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>已拒绝</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">来源</label>
+                <select name="source" class="form-select">
+                    <option value="">全部</option>
+                    <option value="zhilian" {% if current_source == 'zhilian' %}selected{% endif %}>智联招聘</option>
+                    <option value="前程无忧" {% if current_source == '前程无忧' %}selected{% endif %}>前程无忧</option>
+                    <option value="boss" {% if current_source == 'boss' %}selected{% endif %}>BOSS直聘</option>
+                    <option value="liepin" {% if current_source == 'liepin' %}selected{% endif %}>猎聘</option>
+                    <option value="内部推荐" {% if current_source == '内部推荐' %}selected{% endif %}>内部推荐</option>
+                    <option value="校招" {% if current_source == '校招' %}selected{% endif %}>校招</option>
+                    <option value="其他" {% if current_source == '其他' %}selected{% endif %}>其他</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">最高学历</label>
+                <select name="highest_education" class="form-select">
+                    <option value="">全部</option>
+                    <option value="高中及以下" {% if current_highest_education == '高中及以下' %}selected{% endif %}>高中及以下</option>
+                    <option value="大专" {% if current_highest_education == '大专' %}selected{% endif %}>大专</option>
+                    <option value="本科" {% if current_highest_education == '本科' %}selected{% endif %}>本科</option>
+                    <option value="硕士" {% if current_highest_education == '硕士' %}selected{% endif %}>硕士</option>
+                    <option value="博士" {% if current_highest_education == '博士' %}selected{% endif %}>博士</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">应聘岗位</label>
+                <select name="applied_position" class="form-select">
+                    <option value="">全部</option>
+                    {% for pos in positions %}
+                    <option value="{{ pos.id }}" {% if current_applied_position|stringformat:"s" == pos.id|stringformat:"s" %}selected{% endif %}>
+                        {{ pos.position_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">搜索</label>
+                <input type="text" name="search" class="form-control" placeholder="姓名/电话/邮箱/专业" value="{{ search_query }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-secondary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>姓名</th>
+                        <th>性别</th>
+                        <th>年龄</th>
+                        <th>电话</th>
+                        <th>最高学历</th>
+                        <th>工作年限</th>
+                        <th>应聘岗位</th>
+                        <th>来源</th>
+                        <th>状态</th>
+                        <th>创建时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for resume in resumes %}
+                    <tr>
+                        <td>{{ resume.name }}</td>
+                        <td>{{ resume.get_gender_display|default:'-' }}</td>
+                        <td>{{ resume.age|default:'-' }}</td>
+                        <td>{{ resume.phone }}</td>
+                        <td>{{ resume.highest_education|default:'-' }}</td>
+                        <td>{{ resume.work_years|default:'-' }}年</td>
+                        <td>{{ resume.applied_position.position_name|default:'-' }}</td>
+                        <td>{{ resume.get_source_display|default:resume.source|default:'-' }}</td>
+                        <td>
+                            {% if resume.status == 'new' %}
+                            <span class="badge bg-secondary">新简历</span>
+                            {% elif resume.status == 'screening' %}
+                            <span class="badge bg-warning text-dark">筛选中</span>
+                            {% elif resume.status == 'on_hold' %}
+                            <span class="badge bg-info text-dark">待定</span>
+                            {% elif resume.status == 'interview' %}
+                            <span class="badge bg-primary">面试中</span>
+                            {% elif resume.status == 'offer' %}
+                            <span class="badge bg-success">Offer阶段</span>
+                            {% elif resume.status == 'hired' %}
+                            <span class="badge bg-success">已录用</span>
+                            {% elif resume.status == 'rejected' %}
+                            <span class="badge bg-danger">已拒绝</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ resume.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'resumes:resume_detail' resume.pk %}" class="btn btn-outline-info" title="详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{% url 'resumes:resume_update' resume.pk %}" class="btn btn-outline-primary" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{% url 'resumes:resume_delete' resume.pk %}" class="btn btn-outline-danger" title="删除">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="11" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">暂无简历数据</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if is_paginated %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

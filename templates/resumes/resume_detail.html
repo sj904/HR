@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block title %}简历详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}简历详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'resumes:resume_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+<a href="{% url 'resumes:resume_update' resume.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 120px;">姓名</th>
+                            <td>{{ resume.name }}</td>
+                            <th style="width: 120px;">性别</th>
+                            <td>{{ resume.get_gender_display|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>年龄</th>
+                            <td>{{ resume.age|default:'-' }}岁</td>
+                            <th>出生日期</th>
+                            <td>{{ resume.birth_date|date:"Y-m-d"|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>电话</th>
+                            <td>{{ resume.phone }}</td>
+                            <th>邮箱</th>
+                            <td>{{ resume.email|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>身份证号</th>
+                            <td>{{ resume.id_card|default:'-' }}</td>
+                            <th>婚姻状况</th>
+                            <td>{{ resume.get_marital_status_display|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>现居地</th>
+                            <td>{{ resume.current_location|default:'-' }}</td>
+                            <th>户籍地</th>
+                            <td>{{ resume.hukou_location|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>最高学历</th>
+                            <td>{{ resume.highest_education|default:'-' }}</td>
+                            <th>工作年限</th>
+                            <td>{{ resume.work_years|default:'-' }}年</td>
+                        </tr>
+                        <tr>
+                            <th>应聘岗位</th>
+                            <td>{{ resume.applied_position.position_name|default:'-' }}</td>
+                            <th>简历来源</th>
+                            <td>{{ resume.get_source_display|default:resume.source|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>期望薪资</th>
+                            <td>{{ resume.expected_salary|default:'-' }}</td>
+                            <th>期望入职时间</th>
+                            <td>{{ resume.entry_time|date:"Y-m-d"|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>状态</th>
+                            <td colspan="3">
+                                {% if resume.status == 'new' %}
+                                <span class="badge bg-secondary">新简历</span>
+                                {% elif resume.status == 'screening' %}
+                                <span class="badge bg-warning text-dark">筛选中</span>
+                                {% elif resume.status == 'on_hold' %}
+                                <span class="badge bg-info text-dark">待定</span>
+                                {% elif resume.status == 'interview' %}
+                                <span class="badge bg-primary">面试中</span>
+                                {% elif resume.status == 'offer' %}
+                                <span class="badge bg-success">Offer阶段</span>
+                                {% elif resume.status == 'hired' %}
+                                <span class="badge bg-success">已录用</span>
+                                {% elif resume.status == 'rejected' %}
+                                <span class="badge bg-danger">已拒绝</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">工作经历</h5>
+                <a href="{% url 'resumes:add_work_experience' resume.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加
+                </a>
+            </div>
+            <div class="card-body">
+                {% if work_experiences %}
+                {% for exp in work_experiences %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <h6>{{ exp.company_name }}</h6>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'resumes:edit_work_experience' exp.pk %}" class="btn btn-outline-primary">编辑</a>
+                            <a href="{% url 'resumes:delete_work_experience' exp.pk %}" class="btn btn-outline-danger">删除</a>
+                        </div>
+                    </div>
+                    <p class="mb-1 text-muted">
+                        {{ exp.position }} | {{ exp.start_date|date:"Y-m" }} - {{ exp.end_date|date:"Y-m"|default:"至今" }}
+                    </p>
+                    <p class="mb-0">{{ exp.description|linebreaks }}</p>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无工作经历</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">教育经历</h5>
+                <a href="{% url 'resumes:add_education_experience' resume.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加
+                </a>
+            </div>
+            <div class="card-body">
+                {% if education_experiences %}
+                {% for exp in education_experiences %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <h6>{{ exp.school_name }}</h6>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'resumes:edit_education_experience' exp.pk %}" class="btn btn-outline-primary">编辑</a>
+                            <a href="{% url 'resumes:delete_education_experience' exp.pk %}" class="btn btn-outline-danger">删除</a>
+                        </div>
+                    </div>
+                    <p class="mb-1 text-muted">
+                        {{ exp.major }} | {{ exp.education_level }} | {{ exp.start_date|date:"Y-m" }} - {{ exp.end_date|date:"Y-m" }}
+                    </p>
+                    {% if exp.description %}
+                    <p class="mb-0">{{ exp.description|linebreaks }}</p>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无教育经历</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">项目经历</h5>
+                <a href="{% url 'resumes:add_project_experience' resume.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加
+                </a>
+            </div>
+            <div class="card-body">
+                {% if project_experiences %}
+                {% for exp in project_experiences %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between">
+                        <h6>{{ exp.project_name }}</h6>
+                        <div class="btn-group btn-group-sm">
+                            <a href="{% url 'resumes:edit_project_experience' exp.pk %}" class="btn btn-outline-primary">编辑</a>
+                            <a href="{% url 'resumes:delete_project_experience' exp.pk %}" class="btn btn-outline-danger">删除</a>
+                        </div>
+                    </div>
+                    <p class="mb-1 text-muted">
+                        {{ exp.start_date|date:"Y-m" }} - {{ exp.end_date|date:"Y-m"|default:"至今" }} | 担任角色：{{ exp.role|default:'-' }}
+                    </p>
+                    <p class="mb-0">{{ exp.description|linebreaks }}</p>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无项目经历</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">快速操作</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" action="{% url 'resumes:update_resume_status' resume.pk %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">更新状态</label>
+                        <select name="status" class="form-select">
+                            <option value="new" {% if resume.status == 'new' %}selected{% endif %}>新简历</option>
+                            <option value="screening" {% if resume.status == 'screening' %}selected{% endif %}>筛选中</option>
+                            <option value="on_hold" {% if resume.status == 'on_hold' %}selected{% endif %}>待定</option>
+                            <option value="interview" {% if resume.status == 'interview' %}selected{% endif %}>面试中</option>
+                            <option value="offer" {% if resume.status == 'offer' %}selected{% endif %}>Offer阶段</option>
+                            <option value="hired" {% if resume.status == 'hired' %}selected{% endif %}>已录用</option>
+                            <option value="rejected" {% if resume.status == 'rejected' %}selected{% endif %}>已拒绝</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-lg"></i> 更新状态
+                    </button>
+                </form>
+                <hr>
+                <a href="{% url 'interviews:schedule_create' %}?resume={{ resume.pk }}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-calendar-plus"></i> 安排面试
+                </a>
+                <a href="{% url 'hiring:application_create' %}?resume={{ resume.pk }}" class="btn btn-outline-success w-100">
+                    <i class="bi bi-person-check"></i> 发起录用申请
+                </a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">其他信息</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>创建时间：</strong>{{ resume.created_at|date:"Y-m-d H:i:s" }}</p>
+                <p class="mb-1"><strong>更新时间：</strong>{{ resume.updated_at|date:"Y-m-d H:i:s" }}</p>
+                {% if resume.remark %}
+                <p class="mb-0"><strong>备注：</strong>{{ resume.remark|linebreaks }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

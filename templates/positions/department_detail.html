@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}部门详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}部门详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'positions:department_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+<a href="{% url 'positions:department_update' department.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <table class="table table-borderless">
+            <tbody>
+                <tr>
+                    <th style="width: 150px;">部门名称</th>
+                    <td>{{ department.name }}</td>
+                </tr>
+                <tr>
+                    <th>部门编码</th>
+                    <td>{{ department.code|default:'-' }}</td>
+                </tr>
+                <tr>
+                    <th>负责人</th>
+                    <td>{{ department.manager|default:'-' }}</td>
+                </tr>
+                <tr>
+                    <th>联系电话</th>
+                    <td>{{ department.phone|default:'-' }}</td>
+                </tr>
+                <tr>
+                    <th>状态</th>
+                    <td>
+                        {% if department.is_active %}
+                        <span class="badge bg-success">启用</span>
+                        {% else %}
+                        <span class="badge bg-secondary">停用</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <th>创建时间</th>
+                    <td>{{ department.created_at|date:"Y-m-d H:i:s" }}</td>
+                </tr>
+                <tr>
+                    <th>更新时间</th>
+                    <td>{{ department.updated_at|date:"Y-m-d H:i:s" }}</td>
+                </tr>
+                <tr>
+                    <th>部门描述</th>
+                    <td>{{ department.description|default:'-'|linebreaks }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

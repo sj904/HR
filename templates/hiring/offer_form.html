@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}编辑Offer{% else %}创建Offer{% endif %} - 招聘管理系统{% endblock %}
+
+{% block page_title %}{% if object %}编辑Offer{% else %}创建Offer{% endif %}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'hiring:application_detail' application.pk %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回申请详情
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        录用申请：<strong>{{ application.application_no }}</strong>
+        <span class="text-muted ms-3">候选人：{{ application.resume.name }}</span>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.sent_date|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.expiry_date|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.status|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form.salary|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.expected_entry_date|as_crispy_field }}
+                </div>
+            </div>
+            {{ form.offer_content|as_crispy_field }}
+            {{ form.remark|as_crispy_field }}
+            
+            <div class="alert alert-info">
+                <h6><i class="bi bi-info-circle"></i> 提示</h6>
+                <p class="mb-0">
+                    - 选择"已发送"状态后，申请状态将更新为"Offer已发送"<br>
+                    - 选择"已接受"状态后，申请状态将更新为"候选人已接受"<br>
+                    - 选择"已拒绝"状态后，申请状态将更新为"候选人已拒绝"
+                </p>
+            </div>
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{% url 'hiring:application_detail' application.pk %}" class="btn btn-outline-secondary">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
