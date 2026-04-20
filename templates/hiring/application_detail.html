@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}录用申请详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}录用申请详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'hiring:application_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+{% if application.status == 'draft' or application.status == 'pending' or application.status == 'rejected' %}
+<a href="{% url 'hiring:application_update' application.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">申请单号</th>
+                            <td>{{ application.application_no }}</td>
+                        </tr>
+                        <tr>
+                            <th>候选人</th>
+                            <td>
+                                <a href="{% url 'resumes:resume_detail' application.resume.pk %}">
+                                    {{ application.resume.name }}
+                                </a>
+                                <span class="text-muted ms-2">{{ application.resume.phone }}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>录用岗位</th>
+                            <td>{{ application.position.position_name|default:application.job_title }}</td>
+                        </tr>
+                        <tr>
+                            <th>所属部门</th>
+                            <td>{{ application.department|default:application.position.department.name|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>用工类型</th>
+                            <td>{{ application.get_employment_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>申请日期</th>
+                            <td>{{ application.application_date|date:"Y-m-d" }}</td>
+                        </tr>
+                        <tr>
+                            <th>期望入职日期</th>
+                            <td>{{ application.expected_entry_date|date:"Y-m-d"|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>状态</th>
+                            <td>
+                                {% if application.status == 'draft' %}
+                                <span class="badge bg-secondary">草稿</span>
+                                {% elif application.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">待审批</span>
+                                {% elif application.status == 'approved' %}
+                                <span class="badge bg-success">已批准</span>
+                                {% elif application.status == 'rejected' %}
+                                <span class="badge bg-danger">已驳回</span>
+                                {% elif application.status == 'offer_sent' %}
+                                <span class="badge bg-info text-dark">Offer已发送</span>
+                                {% elif application.status == 'accepted' %}
+                                <span class="badge bg-success">候选人已接受</span>
+                                {% elif application.status == 'declined' %}
+                                <span class="badge bg-danger">候选人已拒绝</span>
+                                {% elif application.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">薪资信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">基本工资</th>
+                            <td>{{ application.basic_salary|default:'面议' }}</td>
+                        </tr>
+                        <tr>
+                            <th>绩效奖金</th>
+                            <td>{{ application.performance_bonus|default:'根据公司绩效制度执行' }}</td>
+                        </tr>
+                        <tr>
+                            <th>其他福利</th>
+                            <td>{{ application.other_benefits|default:'五险一金、带薪年假等' }}</td>
+                        </tr>
+                        <tr>
+                            <th>合同期限</th>
+                            <td>{{ application.contract_duration|default:'面议' }}年</td>
+                        </tr>
+                        <tr>
+                            <th>试用期</th>
+                            <td>{{ application.probation_period|default:'面议' }}个月</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">审批记录</h5>
+                {% if application.status == 'pending' %}
+                <a href="{% url 'hiring:add_approval' application.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加审批
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if approvals %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>审批级别</th>
+                                <th>审批人</th>
+                                <th>审批日期</th>
+                                <th>审批结果</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for approval in approvals %}
+                            <tr>
+                                <td>第{{ approval.approval_level }}级</td>
+                                <td>{{ approval.approver }}</td>
+                                <td>{{ approval.approval_date|date:"Y-m-d"|default:'-' }}</td>
+                                <td>
+                                    {% if approval.approval_result == 'approved' %}
+                                    <span class="badge bg-success">批准</span>
+                                    {% elif approval.approval_result == 'rejected' %}
+                                    <span class="badge bg-danger">驳回</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">待审批</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'hiring:edit_approval' approval.pk %}" class="btn btn-outline-primary">编辑</a>
+                                        <a href="{% url 'hiring:delete_approval' approval.pk %}" class="btn btn-outline-danger">删除</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无审批记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">快速操作</h5>
+            </div>
+            <div class="card-body">
+                {% if application.status == 'approved' and not offer_letter %}
+                <a href="{% url 'hiring:create_offer' application.pk %}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-file-earmark-plus"></i> 发送Offer
+                </a>
+                {% endif %}
+                
+                {% if offer_letter %}
+                <div class="card mb-3">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">Offer信息</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>发送日期：</strong>{{ offer_letter.sent_date|date:"Y-m-d" }}</p>
+                        <p class="mb-1"><strong>状态：</strong>
+                            {% if offer_letter.status == 'sent' %}
+                            <span class="badge bg-info text-dark">已发送</span>
+                            {% elif offer_letter.status == 'accepted' %}
+                            <span class="badge bg-success">已接受</span>
+                            {% elif offer_letter.status == 'declined' %}
+                            <span class="badge bg-danger">已拒绝</span>
+                            {% elif offer_letter.status == 'expired' %}
+                            <span class="badge bg-secondary">已过期</span>
+                            {% endif %}
+                        </p>
+                        <p class="mb-1">
+                            <a href="{% url 'hiring:offer_detail' offer_letter.pk %}">查看详情</a>
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                {% if application.status == 'accepted' and not onboarding %}
+                <a href="{% url 'hiring:create_onboarding' application.pk %}" class="btn btn-outline-success w-100">
+                    <i class="bi bi-person-check"></i> 准备入职
+                </a>
+                {% endif %}
+                
+                {% if onboarding %}
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">入职准备</h6>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-1"><strong>状态：</strong>
+                            {% if onboarding.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">待准备</span>
+                            {% elif onboarding.status == 'in_progress' %}
+                            <span class="badge bg-primary">准备中</span>
+                            {% elif onboarding.status == 'completed' %}
+                            <span class="badge bg-success">已完成</span>
+                            {% endif %}
+                        </p>
+                        <p class="mb-1">
+                            <a href="{% url 'hiring:onboarding_detail' onboarding.pk %}">查看详情</a>
+                        </p>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">候选人信息</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>姓名：</strong>{{ application.resume.name }}</p>
+                <p class="mb-1"><strong>电话：</strong>{{ application.resume.phone }}</p>
+                <p class="mb-1"><strong>邮箱：</strong>{{ application.resume.email|default:'-' }}</p>
+                <p class="mb-1"><strong>学历：</strong>{{ application.resume.highest_education|default:'-' }}</p>
+                <p class="mb-0">
+                    <a href="{% url 'resumes:resume_detail' application.resume.pk %}">查看完整简历 →</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

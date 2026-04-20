@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+
+{% block title %}岗位详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}岗位详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'positions:position_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+<a href="{% url 'positions:position_update' position.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">岗位名称</th>
+                            <td>{{ position.position_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>岗位编码</th>
+                            <td>{{ position.position_code|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>所属部门</th>
+                            <td>{{ position.department.name|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>岗位级别</th>
+                            <td>{{ position.get_position_level_display|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>用工类型</th>
+                            <td>{{ position.get_employment_type_display|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>工作地点</th>
+                            <td>{{ position.work_location|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>状态</th>
+                            <td>
+                                {% if position.status == 'active' %}
+                                <span class="badge bg-success">启用</span>
+                                {% else %}
+                                <span class="badge bg-secondary">停用</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>创建时间</th>
+                            <td>{{ position.created_at|date:"Y-m-d H:i:s" }}</td>
+                        </tr>
+                        <tr>
+                            <th>更新时间</th>
+                            <td>{{ position.updated_at|date:"Y-m-d H:i:s" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">岗位职责</h5>
+            </div>
+            <div class="card-body">
+                {{ position.responsibilities|default:'暂无描述'|linebreaks }}
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">任职要求</h5>
+            </div>
+            <div class="card-body">
+                {{ position.requirements|default:'暂无描述'|linebreaks }}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">编制信息</h5>
+            </div>
+            <div class="card-body">
+                {% if position.quota %}
+                <div class="text-center mb-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <h3 class="text-primary">{{ position.quota.current_quota }}</h3>
+                            <small class="text-muted">编制人数</small>
+                        </div>
+                        <div class="col-6">
+                            <h3 class="text-success">{{ position.quota.actual_people }}</h3>
+                            <small class="text-muted">现有人数</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-1">
+                    <strong>空缺人数：</strong>
+                    <span class="text-danger">{{ position.quota.vacancy_count }}</span>
+                </p>
+                <p class="mb-1">
+                    <strong>上次调整日期：</strong>
+                    {{ position.quota.last_adjustment_date|default:'-' }}
+                </p>
+                <p class="mb-1">
+                    <strong>上次调整类型：</strong>
+                    {{ position.quota.get_last_adjustment_type_display|default:'-' }}
+                </p>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无编制信息</p>
+                {% endif %}
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'positions:position_adjustment_create' %}?position={{ position.pk }}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-gear"></i> 申请调整编制
+                </a>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">编制调整记录</h5>
+            </div>
+            <div class="card-body">
+                {% if adjustments %}
+                {% for adj in adjustments %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <span class="badge {% if adj.status == 'approved' %}bg-success{% elif adj.status == 'rejected' %}bg-danger{% else %}bg-warning{% endif %}">
+                            {{ adj.get_status_display }}
+                        </span>
+                        <small class="text-muted">{{ adj.created_at|date:"Y-m-d" }}</small>
+                    </div>
+                    <p class="mb-0 mt-1">
+                        <small>调整类型：{{ adj.get_adjustment_type_display }}</small>
+                    </p>
+                    <p class="mb-0">
+                        <small>
+                            原编制：{{ adj.original_quota }} 
+                            → 新编制：{{ adj.new_quota }}
+                        </small>
+                    </p>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted text-center py-3">暂无调整记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

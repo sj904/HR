@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}编制调整详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}编制调整详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'positions:position_adjustment_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+{% if adjustment.status == 'draft' or adjustment.status == 'pending' %}
+<a href="{% url 'positions:position_adjustment_update' adjustment.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">岗位名称</th>
+                            <td>{{ adjustment.position.position_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>所属部门</th>
+                            <td>{{ adjustment.position.department.name|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>调整类型</th>
+                            <td>{{ adjustment.get_adjustment_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>原编制人数</th>
+                            <td>{{ adjustment.original_quota }}</td>
+                        </tr>
+                        <tr>
+                            <th>新编制人数</th>
+                            <td>{{ adjustment.new_quota }}</td>
+                        </tr>
+                        <tr>
+                            <th>申请日期</th>
+                            <td>{{ adjustment.application_date|date:"Y-m-d" }}</td>
+                        </tr>
+                        <tr>
+                            <th>状态</th>
+                            <td>
+                                {% if adjustment.status == 'draft' %}
+                                <span class="badge bg-secondary">草稿</span>
+                                {% elif adjustment.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">待审批</span>
+                                {% elif adjustment.status == 'approved' %}
+                                <span class="badge bg-success">已批准</span>
+                                {% elif adjustment.status == 'rejected' %}
+                                <span class="badge bg-danger">已驳回</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if adjustment.approval_date %}
+                        <tr>
+                            <th>审批日期</th>
+                            <td>{{ adjustment.approval_date|date:"Y-m-d" }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">调整原因</h5>
+            </div>
+            <div class="card-body">
+                {{ adjustment.reason|default:'-'|linebreaks }}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">编制信息</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="row">
+                        <div class="col-6">
+                            <h4 class="text-muted">{{ adjustment.original_quota }}</h4>
+                            <small class="text-muted">原编制</small>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-primary">{{ adjustment.new_quota }}</h4>
+                            <small class="text-muted">新编制</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    <p class="mb-1">
+                        调整数量：
+                        {% if adjustment.adjustment_count > 0 %}
+                        <span class="text-success">+{{ adjustment.adjustment_count }}</span>
+                        {% elif adjustment.adjustment_count < 0 %}
+                        <span class="text-danger">{{ adjustment.adjustment_count }}</span>
+                        {% else %}
+                        <span class="text-muted">0</span>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

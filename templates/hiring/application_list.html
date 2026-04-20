@@ -1,0 +1,158 @@
+{% extends 'base.html' %}
+
+{% block title %}录用申请列表 - 招聘管理系统{% endblock %}
+
+{% block page_title %}录用申请列表{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'hiring:application_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> 新增录用申请
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">状态</label>
+                <select name="status" class="form-select">
+                    <option value="">全部</option>
+                    <option value="draft" {% if current_status == 'draft' %}selected{% endif %}>草稿</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>待审批</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>已批准</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>已驳回</option>
+                    <option value="offer_sent" {% if current_status == 'offer_sent' %}selected{% endif %}>Offer已发送</option>
+                    <option value="accepted" {% if current_status == 'accepted' %}selected{% endif %}>候选人已接受</option>
+                    <option value="declined" {% if current_status == 'declined' %}selected{% endif %}>候选人已拒绝</option>
+                    <option value="completed" {% if current_status == 'completed' %}selected{% endif %}>已完成</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">用工类型</label>
+                <select name="employment_type" class="form-select">
+                    <option value="">全部</option>
+                    <option value="regular" {% if current_employment_type == 'regular' %}selected{% endif %}>正式编制</option>
+                    <option value="contract" {% if current_employment_type == 'contract' %}selected{% endif %}>合同制</option>
+                    <option value="intern" {% if current_employment_type == 'intern' %}selected{% endif %}>实习生</option>
+                    <option value="dispatch" {% if current_employment_type == 'dispatch' %}selected{% endif %}>劳务派遣</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">搜索</label>
+                <input type="text" name="search" class="form-control" placeholder="申请单号/姓名/电话/岗位" value="{{ search_query }}">
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-secondary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{% url 'hiring:application_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>申请单号</th>
+                        <th>候选人</th>
+                        <th>录用岗位</th>
+                        <th>用工类型</th>
+                        <th>基本工资</th>
+                        <th>申请日期</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr>
+                        <td>{{ app.application_no }}</td>
+                        <td>
+                            <a href="{% url 'resumes:resume_detail' app.resume.pk %}">
+                                {{ app.resume.name }}
+                            </a>
+                        </td>
+                        <td>{{ app.position.position_name|default:app.job_title }}</td>
+                        <td>{{ app.get_employment_type_display }}</td>
+                        <td>{{ app.basic_salary|default:'面议' }}</td>
+                        <td>{{ app.application_date|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if app.status == 'draft' %}
+                            <span class="badge bg-secondary">草稿</span>
+                            {% elif app.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">待审批</span>
+                            {% elif app.status == 'approved' %}
+                            <span class="badge bg-success">已批准</span>
+                            {% elif app.status == 'rejected' %}
+                            <span class="badge bg-danger">已驳回</span>
+                            {% elif app.status == 'offer_sent' %}
+                            <span class="badge bg-info text-dark">Offer已发送</span>
+                            {% elif app.status == 'accepted' %}
+                            <span class="badge bg-success">候选人已接受</span>
+                            {% elif app.status == 'declined' %}
+                            <span class="badge bg-danger">候选人已拒绝</span>
+                            {% elif app.status == 'completed' %}
+                            <span class="badge bg-success">已完成</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'hiring:application_detail' app.pk %}" class="btn btn-outline-info" title="详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if app.status == 'draft' or app.status == 'pending' or app.status == 'rejected' %}
+                                <a href="{% url 'hiring:application_update' app.pk %}" class="btn btn-outline-primary" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">暂无录用申请数据</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if is_paginated %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

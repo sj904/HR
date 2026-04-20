@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}面试安排详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}面试安排详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'interviews:schedule_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+{% if schedule.status == 'scheduled' %}
+<a href="{% url 'interviews:schedule_update' schedule.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">面试安排信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">安排单号</th>
+                            <td>{{ schedule.schedule_no }}</td>
+                        </tr>
+                        <tr>
+                            <th>候选人</th>
+                            <td>
+                                <a href="{% url 'resumes:resume_detail' schedule.resume.pk %}">
+                                    {{ schedule.resume.name }}
+                                </a>
+                                <span class="text-muted ms-2">{{ schedule.resume.phone }}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>面试轮次</th>
+                            <td>{{ schedule.interview_round.name|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>主面试官</th>
+                            <td>{{ schedule.main_interviewer.name|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>面试日期</th>
+                            <td>{{ schedule.interview_date|date:"Y年m月d日" }}</td>
+                        </tr>
+                        <tr>
+                            <th>面试时间</th>
+                            <td>{{ schedule.interview_time|time:"H:i" }} - {{ schedule.end_time|time:"H:i"|default:'待定' }}</td>
+                        </tr>
+                        <tr>
+                            <th>面试方式</th>
+                            <td>{{ schedule.get_interview_method_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>面试地点/链接</th>
+                            <td>{{ schedule.location|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>状态</th>
+                            <td>
+                                {% if schedule.status == 'scheduled' %}
+                                <span class="badge bg-warning text-dark">已安排</span>
+                                {% elif schedule.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                                {% elif schedule.status == 'cancelled' %}
+                                <span class="badge bg-secondary">已取消</span>
+                                {% elif schedule.status == 'no_show' %}
+                                <span class="badge bg-danger">候选人缺席</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>备注</th>
+                            <td>{{ schedule.remark|default:'-'|linebreaks }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">面试记录</h5>
+                {% if not record and schedule.status == 'scheduled' %}
+                <a href="{% url 'interviews:create_record' schedule.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加记录
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if record %}
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">面试结果</th>
+                            <td>
+                                {% if record.result == 'pass' %}
+                                <span class="badge bg-success">通过</span>
+                                {% elif record.result == 'fail' %}
+                                <span class="badge bg-danger">不通过</span>
+                                {% elif record.result == 'pending' %}
+                                <span class="badge bg-warning text-dark">待定</span>
+                                {% else %}
+                                {{ record.get_result_display }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>综合评价</th>
+                            <td>{{ record.overall_comment|default:'-'|linebreaks }}</td>
+                        </tr>
+                        <tr>
+                            <th>优点</th>
+                            <td>{{ record.strengths|default:'-'|linebreaks }}</td>
+                        </tr>
+                        <tr>
+                            <th>缺点/待改进</th>
+                            <td>{{ record.weaknesses|default:'-'|linebreaks }}</td>
+                        </tr>
+                        <tr>
+                            <th>记录时间</th>
+                            <td>{{ record.created_at|date:"Y-m-d H:i" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无面试记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">面试评分</h5>
+            </div>
+            <div class="card-body">
+                {% if scores %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>维度</th>
+                                <th>面试官</th>
+                                <th>评分</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in scores %}
+                            <tr>
+                                <td>{{ score.dimension.name }}</td>
+                                <td>{{ score.interviewer.name|default:'-' }}</td>
+                                <td>{{ score.score }}分</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无评分记录</p>
+                {% endif %}
+            </div>
+            {% if record %}
+            <div class="card-footer">
+                <a href="{% url 'interviews:add_score' record.pk %}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-plus-lg"></i> 添加评分
+                </a>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">候选人信息</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>姓名：</strong>{{ schedule.resume.name }}</p>
+                <p class="mb-1"><strong>电话：</strong>{{ schedule.resume.phone }}</p>
+                <p class="mb-1"><strong>邮箱：</strong>{{ schedule.resume.email|default:'-' }}</p>
+                <p class="mb-1"><strong>学历：</strong>{{ schedule.resume.highest_education|default:'-' }}</p>
+                <p class="mb-1"><strong>工作年限：</strong>{{ schedule.resume.work_years|default:'-' }}年</p>
+                <p class="mb-0">
+                    <a href="{% url 'resumes:resume_detail' schedule.resume.pk %}">查看完整简历 →</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

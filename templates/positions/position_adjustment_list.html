@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}编制调整列表 - 招聘管理系统{% endblock %}
+
+{% block page_title %}编制调整列表{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'positions:position_adjustment_create' %}" class="btn btn-primary">
+    <i class="bi bi-plus-lg"></i> 新增调整申请
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label">状态</label>
+                <select name="status" class="form-select">
+                    <option value="">全部</option>
+                    <option value="draft" {% if current_status == 'draft' %}selected{% endif %}>草稿</option>
+                    <option value="pending" {% if current_status == 'pending' %}selected{% endif %}>待审批</option>
+                    <option value="approved" {% if current_status == 'approved' %}selected{% endif %}>已批准</option>
+                    <option value="rejected" {% if current_status == 'rejected' %}selected{% endif %}>已驳回</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">调整类型</label>
+                <select name="adjustment_type" class="form-select">
+                    <option value="">全部</option>
+                    <option value="increase" {% if current_adjustment_type == 'increase' %}selected{% endif %}>增编</option>
+                    <option value="decrease" {% if current_adjustment_type == 'decrease' %}selected{% endif %}>减编</option>
+                    <option value="freeze" {% if current_adjustment_type == 'freeze' %}selected{% endif %}>冻结</option>
+                    <option value="unfreeze" {% if current_adjustment_type == 'unfreeze' %}selected{% endif %}>解冻</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-secondary me-2">
+                    <i class="bi bi-search"></i> 查询
+                </button>
+                <a href="{% url 'positions:position_adjustment_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-counterclockwise"></i> 重置
+                </a>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>岗位名称</th>
+                        <th>所属部门</th>
+                        <th>调整类型</th>
+                        <th>原编制</th>
+                        <th>新编制</th>
+                        <th>申请日期</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for adj in adjustments %}
+                    <tr>
+                        <td>{{ adj.position.position_name }}</td>
+                        <td>{{ adj.position.department.name|default:'-' }}</td>
+                        <td>{{ adj.get_adjustment_type_display }}</td>
+                        <td>{{ adj.original_quota }}</td>
+                        <td>{{ adj.new_quota }}</td>
+                        <td>{{ adj.application_date|date:"Y-m-d" }}</td>
+                        <td>
+                            {% if adj.status == 'draft' %}
+                            <span class="badge bg-secondary">草稿</span>
+                            {% elif adj.status == 'pending' %}
+                            <span class="badge bg-warning text-dark">待审批</span>
+                            {% elif adj.status == 'approved' %}
+                            <span class="badge bg-success">已批准</span>
+                            {% elif adj.status == 'rejected' %}
+                            <span class="badge bg-danger">已驳回</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'positions:position_adjustment_detail' adj.pk %}" class="btn btn-outline-info" title="详情">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if adj.status == 'draft' or adj.status == 'pending' %}
+                                <a href="{% url 'positions:position_adjustment_update' adj.pk %}" class="btn btn-outline-primary" title="编辑">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-inbox" style="font-size: 3rem;"></i>
+                            <p class="mt-2">暂无编制调整记录</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if is_paginated %}
+        <nav class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">上一页</a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active">
+                    <span class="page-link">{{ num }}</span>
+                </li>
+                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">下一页</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

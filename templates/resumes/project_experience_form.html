@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{% if object %}编辑项目经历{% else %}添加项目经历{% endif %} - 招聘管理系统{% endblock %}
+
+{% block page_title %}{% if object %}编辑项目经历{% else %}添加项目经历{% endif %}{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'resumes:resume_detail' resume.pk %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回简历详情
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        简历：<strong>{{ resume.name }}</strong>
+    </div>
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-8">
+                    {{ form.project_name|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.role|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    {{ form.start_date|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.end_date|as_crispy_field }}
+                </div>
+                <div class="col-md-4">
+                    {{ form.is_current|as_crispy_field }}
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    {{ form.project_scale|as_crispy_field }}
+                </div>
+                <div class="col-md-6">
+                    {{ form.industry|as_crispy_field }}
+                </div>
+            </div>
+            {{ form.description|as_crispy_field }}
+            {{ form.responsibilities|as_crispy_field }}
+            {{ form.achievements|as_crispy_field }}
+            {{ form.tech_stack|as_crispy_field }}
+            
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> 保存
+                </button>
+                <a href="{% url 'resumes:resume_detail' resume.pk %}" class="btn btn-outline-secondary">
+                    取消
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

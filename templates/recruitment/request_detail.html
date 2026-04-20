@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block title %}招聘申请详情 - 招聘管理系统{% endblock %}
+
+{% block page_title %}招聘申请详情{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'recruitment:request_list' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left"></i> 返回列表
+</a>
+{% if request.status == 'draft' or request.status == 'pending' or request.status == 'rejected' %}
+<a href="{% url 'recruitment:request_update' request.pk %}" class="btn btn-primary">
+    <i class="bi bi-pencil"></i> 编辑
+</a>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">基本信息</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tbody>
+                        <tr>
+                            <th style="width: 150px;">申请单号</th>
+                            <td>{{ request.request_no }}</td>
+                        </tr>
+                        <tr>
+                            <th>招聘岗位</th>
+                            <td>{{ request.position.position_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>所属部门</th>
+                            <td>{{ request.position.department.name|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>招聘人数</th>
+                            <td>{{ request.head_count_required }}</td>
+                        </tr>
+                        <tr>
+                            <th>招聘类型</th>
+                            <td>{{ request.get_recruitment_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>紧急程度</th>
+                            <td>
+                                {% if request.urgency == 'normal' %}
+                                <span class="badge bg-secondary">普通</span>
+                                {% elif request.urgency == 'urgent' %}
+                                <span class="badge bg-warning text-dark">紧急</span>
+                                {% elif request.urgency == 'very_urgent' %}
+                                <span class="badge bg-danger">非常紧急</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>申请日期</th>
+                            <td>{{ request.application_date|date:"Y-m-d" }}</td>
+                        </tr>
+                        <tr>
+                            <th>期望到岗日期</th>
+                            <td>{{ request.expected_start_date|date:"Y-m-d"|default:'-' }}</td>
+                        </tr>
+                        <tr>
+                            <th>状态</th>
+                            <td>
+                                {% if request.status == 'draft' %}
+                                <span class="badge bg-secondary">草稿</span>
+                                {% elif request.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">待审批</span>
+                                {% elif request.status == 'approved' %}
+                                <span class="badge bg-success">已批准</span>
+                                {% elif request.status == 'rejected' %}
+                                <span class="badge bg-danger">已驳回</span>
+                                {% elif request.status == 'in_progress' %}
+                                <span class="badge bg-primary">招聘中</span>
+                                {% elif request.status == 'completed' %}
+                                <span class="badge bg-success">已完成</span>
+                                {% elif request.status == 'cancelled' %}
+                                <span class="badge bg-secondary">已取消</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>招聘原因</th>
+                            <td>{{ request.reason|default:'-'|linebreaks }}</td>
+                        </tr>
+                        <tr>
+                            <th>招聘要求</th>
+                            <td>{{ request.requirements|default:'-'|linebreaks }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">招聘进度</h5>
+                <a href="{% url 'recruitment:add_progress' request.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加进度
+                </a>
+            </div>
+            <div class="card-body">
+                {% if progress_records %}
+                <div class="timeline">
+                    {% for progress in progress_records %}
+                    <div class="mb-4 pb-4 border-bottom">
+                        <div class="d-flex justify-content-between">
+                            <h6>{{ progress.progress_type }}</h6>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'recruitment:edit_progress' progress.pk %}" class="btn btn-outline-primary">编辑</a>
+                                <a href="{% url 'recruitment:delete_progress' progress.pk %}" class="btn btn-outline-danger">删除</a>
+                            </div>
+                        </div>
+                        <p class="mb-1 text-muted">{{ progress.progress_date|date:"Y-m-d" }}</p>
+                        <p class="mb-0">{{ progress.description|linebreaks }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无进度记录</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">简历筛选</h5>
+                <a href="{% url 'recruitment:add_screening' request.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg"></i> 添加筛选
+                </a>
+            </div>
+            <div class="card-body">
+                {% if screenings %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>电话</th>
+                                <th>学历</th>
+                                <th>筛选日期</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for screening in screenings %}
+                            <tr>
+                                <td>
+                                    <a href="{% url 'resumes:resume_detail' screening.resume.pk %}">
+                                        {{ screening.resume.name }}
+                                    </a>
+                                </td>
+                                <td>{{ screening.resume.phone }}</td>
+                                <td>{{ screening.resume.highest_education|default:'-' }}</td>
+                                <td>{{ screening.screening_date|date:"Y-m-d" }}</td>
+                                <td>
+                                    <form method="post" action="{% url 'recruitment:update_screening_status' screening.pk %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <select name="status" class="form-select form-select-sm" style="width: auto;" onchange="this.form.submit()">
+                                            <option value="pending" {% if screening.status == 'pending' %}selected{% endif %}>待筛选</option>
+                                            <option value="pass" {% if screening.status == 'pass' %}selected{% endif %}>通过</option>
+                                            <option value="fail" {% if screening.status == 'fail' %}selected{% endif %}>不通过</option>
+                                            <option value="on_hold" {% if screening.status == 'on_hold' %}selected{% endif %}>待定</option>
+                                        </select>
+                                    </form>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'recruitment:edit_screening' screening.pk %}" class="btn btn-outline-primary">编辑</a>
+                                        <a href="{% url 'recruitment:delete_screening' screening.pk %}" class="btn btn-outline-danger">删除</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3 mb-0">暂无筛选记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">快速操作</h5>
+            </div>
+            <div class="card-body">
+                {% if request.status == 'approved' or request.status == 'in_progress' %}
+                <a href="{% url 'interviews:schedule_create' %}" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-calendar-plus"></i> 安排面试
+                </a>
+                {% endif %}
+                
+                <hr>
+                
+                <div class="text-center">
+                    <p class="mb-1"><strong>已到岗人数</strong></p>
+                    <h3 class="text-primary">{{ request.head_count_hired|default:0 }}</h3>
+                    <small class="text-muted">
+                        需求人数：{{ request.head_count_required }} | 
+                        完成率：{% widthratio request.head_count_hired|default:0 request.head_count_required 100 %}%
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
